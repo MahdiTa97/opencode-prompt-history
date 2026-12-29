@@ -349,3 +349,17 @@ test("does not merge the seed after the plugin task is aborted", async () => {
   await new Promise((resolve) => setImmediate(resolve))
   assert.deepEqual(m.store(), [])
 })
+
+test("dialog body has inner padding", async () => {
+  const m = await mount()
+  m.commands[0].run("")
+  assert.equal(m.renderDialog().props.pad, 16)
+})
+
+test("results list is constrained to its pane so it can scroll", async () => {
+  const m = await mount()
+  m.commands[0].run("")
+  const list = find(m.renderDialog(), (node) => node.__node === "virtualList")[0]
+  assert.equal(list.props.w, "full")
+  assert.equal(list.props.h, "full")
+})

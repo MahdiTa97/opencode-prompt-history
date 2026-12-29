@@ -168,7 +168,7 @@ export default plugin.defineWindow((ctx) => {
         const total = history.Get().length
 
         return ui.frame(
-          { direction: "col", w: "full", h: "full", gap: 10, fill: "bg-base" },
+          { direction: "col", w: "full", h: "full", gap: 10, pad: 16, fill: "bg-base" },
           [
             ui.field({
               key: "search",
@@ -206,6 +206,8 @@ export default plugin.defineWindow((ctx) => {
                 : [
                     ui.virtualList({
                       key: "results",
+                      w: "full",
+                      h: "full",
                       count: list.length,
                       estimatedRowHeight: 34,
                       version: `${changed.Version()}:${list.length}:${index}`,

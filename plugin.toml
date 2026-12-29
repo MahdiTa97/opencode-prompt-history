@@ -1,6 +1,6 @@
 id = "prompt-history"
 name = "Prompt History"
-version = "0.1.0"
+version = "0.1.1"
 contract = "1.22"
 description = "Fuzzy-search prompt history: preview the full text, copy to clipboard, or insert into the composer."
 license = "MIT"
