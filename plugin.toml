@@ -1,5 +1,3 @@
-#:schema https://raw.githubusercontent.com/anomalyco/opencode/dev/packages/desktop/crates/opencode-plugin-spec/plugin.schema.json
-
 id = "prompt-history"
 name = "Prompt History"
 version = "0.1.0"
