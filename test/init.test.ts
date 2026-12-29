@@ -87,7 +87,7 @@ function createEditor() {
   }
 }
 
-async function mount(options: { seed?: unknown; initialHistory?: string[]; composerActive?: boolean } = {}) {
+async function mount(options: { seed?: unknown; initialHistory?: string[]; composerActive?: boolean; seedGate?: Promise<void> } = {}) {
   const seed = options.seed === undefined ? ["seed one", "seed two"] : options.seed
   const storeChanged = new Signal()
   let storeValue = options.initialHistory ? options.initialHistory.slice() : []
@@ -157,6 +157,7 @@ async function mount(options: { seed?: unknown; initialHistory?: string[]; compo
     App: {
       ReadDataFileAsync: async (name: string) => {
         if (name !== "seed.json") return null
+        if (options.seedGate) await options.seedGate
         if (seed === null) return null
         return typeof seed === "string" ? seed : JSON.stringify(seed)
       },
@@ -177,8 +178,10 @@ async function mount(options: { seed?: unknown; initialHistory?: string[]; compo
     AddMenuItem: (spec: any) => menuItems.push(spec),
   }
 
+  const controller = new AbortController()
   const previousTask = (globalThis as any).task
   ;(globalThis as any).task = {
+    signal: controller.signal,
     spawn(fn: () => Promise<unknown>) {
       const promise = fn()
       if (promise && typeof promise.catch === "function") {
@@ -193,8 +196,15 @@ async function mount(options: { seed?: unknown; initialHistory?: string[]; compo
   ;(globalThis as any).task = previousTask
   await new Promise((resolve) => setImmediate(resolve))
 
+  const memo = new Map<string, { version: unknown; node: unknown }>()
   const view = {
-    Memo: (_key: string, _version: unknown, build: () => unknown) => build(),
+    Memo: (key: string, version: unknown, build: () => unknown) => {
+      const cached = memo.get(key)
+      if (cached && cached.version === version) return cached.node
+      const node = build()
+      memo.set(key, { version, node })
+      return node
+    },
     Handler: (callback: (...args: any[]) => unknown) => callback,
   }
 
@@ -210,6 +220,7 @@ async function mount(options: { seed?: unknown; initialHistory?: string[]; compo
     commands,
     menuItems,
     renderDialog: (id = "prompts") => dialogs[id].render(view, {}),
+    abort: () => controller.abort(),
     result,
   }
 }
@@ -296,4 +307,45 @@ test("does not record text that was deleted before an empty submission", async (
   await Promise.resolve()
   m.composer.Submitted.Fire({ mode: "default" })
   assert.deepEqual(m.store(), ["older"])
+})
+
+test("search field uses a valid search icon and toggles clearable with text", async () => {
+  const m = await mount()
+  m.commands[0].run("")
+  let field = find(m.renderDialog(), (node) => node.__node === "field")[0]
+  assert.equal(field.props.icon, "magnifying-glass")
+  assert.equal(field.props.clearable, false)
+
+  m.editor().SetText("abc")
+  field = find(m.renderDialog(), (node) => node.__node === "field")[0]
+  assert.equal(field.props.clearable, true)
+})
+
+test("insert button disabled state follows composer availability", async () => {
+  const m = await mount({ composerActive: true })
+  m.commands[0].run("")
+  let insert = find(
+    m.renderDialog(),
+    (node) => node.__node === "button" && node.props.key === "insert",
+  )[0]
+  assert.equal(insert.props.disabled, false)
+
+  m.composer.active = false
+  insert = find(
+    m.renderDialog(),
+    (node) => node.__node === "button" && node.props.key === "insert",
+  )[0]
+  assert.equal(insert.props.disabled, true)
+})
+
+test("does not merge the seed after the plugin task is aborted", async () => {
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  const m = await mount({ seed: ["late seed"], seedGate: gate })
+  m.abort()
+  release()
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.deepEqual(m.store(), [])
 })

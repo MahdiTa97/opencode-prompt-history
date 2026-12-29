@@ -120,3 +120,22 @@ test("parseSeed accepts string arrays and legacy normal text objects, rejecting 
 test("oneLine collapses whitespace for list labels", () => {
   assert.equal(oneLine(" a\n b  c "), "a b c")
 })
+
+test("parseSeed drops blank and non-string entries from either format", () => {
+  assert.deepEqual(parseSeed('[1, "a", " ", null, "b"]'), ["a", "b"])
+  assert.deepEqual(
+    parseSeed('{"normal":["a", {"text":"b"}, {"text":" "}, {"other":"c"}, 3, null]}'),
+    ["a", "b"],
+  )
+})
+
+test("addHistoryEntry and mergeSeed handle zero limits and duplicate seeds", () => {
+  assert.deepEqual(addHistoryEntry(["a"], "b", 0), [])
+  assert.deepEqual(mergeSeed(["a"], ["b", "a", "b"], 0), [])
+  assert.deepEqual(mergeSeed(["new"], ["dup", "dup", "old"], 10), ["dup", "old", "new"])
+})
+
+test("normalize maps Arabic-Indic digits and strips tatweel", () => {
+  assert.equal(normalize("١٢٣"), "123")
+  assert.equal(normalize("ســـلام"), "سلام")
+})

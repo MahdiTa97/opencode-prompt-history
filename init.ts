@@ -118,8 +118,10 @@ export default plugin.defineWindow((ctx) => {
   })
 
   task.spawn(async () => {
+    const signal = task.signal
     try {
       const raw = await App.ReadDataFileAsync(SEED_FILE)
+      if (signal.aborted) return
       const seed = raw ? parseSeed(raw) : []
       if (seed.length > 0) {
         history.Set(mergeSeed(history.Get(), seed, DEFAULT_LIMIT))
@@ -159,7 +161,7 @@ export default plugin.defineWindow((ctx) => {
     title: "Prompt history",
     size: "large",
     render: (view) =>
-      view.Memo("body", changed.Version(), () => {
+      view.Memo("body", `${changed.Version()}:${Composer.Active()}`, () => {
         const list = results()
         const index = activeIndex(list)
         const selectedText = index >= 0 ? list[index] : null
@@ -172,9 +174,9 @@ export default plugin.defineWindow((ctx) => {
               key: "search",
               editor,
               w: "full",
-              icon: "search",
+              icon: "magnifying-glass",
               placeholder: "Search prompts (fuzzy)…",
-              clearable: true,
+              clearable: editor.Text() !== "",
               keys: ["ArrowUp", "ArrowDown"],
               onSubmit: view.Handler(() => insertSelected()),
             }),
