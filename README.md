@@ -18,6 +18,24 @@ A small OpenCode Desktop GUI plugin for finding prompts you sent earlier. Search
 
 ## Install
 
+### From npm
+
+```sh
+opencode plugin add opencode-desktop-prompt-history
+```
+
+Or add the package name to the `"plugins"` array in `~/.config/opencode/opencode.json(c)`:
+
+```jsonc
+{
+  "plugins": ["opencode-desktop-prompt-history"]
+}
+```
+
+Then in OpenCode Desktop, open **Settings → Extensions → Plugins**, approve **Prompt History** if asked, and make sure its switch is on. The plugin asks for no capabilities.
+
+### From source
+
 1. Clone this repository somewhere permanent:
 
    ```sh
@@ -32,18 +50,21 @@ A small OpenCode Desktop GUI plugin for finding prompts you sent earlier. Search
 
    Alternatively, add the repository directory to the `"plugins"` array in `~/.config/opencode/opencode.json(c)`.
 
-3. In OpenCode Desktop, open **Settings → Extensions → Plugins**, approve **Prompt History** if asked, and make sure its switch is on. The plugin asks for no capabilities.
+3. Approve **Prompt History** in **Settings → Extensions → Plugins** and make sure its switch is on.
 
-4. Import your existing prompt history (the same entries the composer's Up/Down history uses):
+### Import your existing history (optional)
 
-   ```sh
-   cd opencode-prompt-history
-   python3 scripts/extract-history.py
-   ```
+This imports the same entries the composer's Up/Down history uses. Clone the repository to get the script (even if you installed the plugin from npm):
 
-   This reads the Desktop client's `opencode.sqlite` read-only and writes `seed.json` into the plugin data directory (`<data>/plugin-data/prompt-history/seed.json`). The plugin merges it into its own history on load. If you skip this step, history starts collecting from the first prompt you submit after enabling the plugin.
+```sh
+git clone https://github.com/MahdiTa97/opencode-prompt-history.git
+cd opencode-prompt-history
+python3 scripts/extract-history.py
+```
 
-   Options: `--db PATH` to point at a different `opencode.sqlite`, `--out PATH` to choose the seed file, `--stdout` to print the JSON instead of writing it. Without `--out`, the seed is written next to the database at `<db dir>/plugin-data/prompt-history/seed.json`; when using `--db` for another database, pass `--out` explicitly so it lands in the app's plugin data directory.
+This reads the Desktop client's `opencode.sqlite` read-only and writes `seed.json` into the plugin data directory (`<data>/plugin-data/prompt-history/seed.json`). The plugin merges it into its own history on load. If you skip this step, history starts collecting from the first prompt you submit after enabling the plugin.
+
+Options: `--db PATH` to point at a different `opencode.sqlite`, `--out PATH` to choose the seed file, `--stdout` to print the JSON instead of writing it. Without `--out`, the seed is written next to the database at `<db dir>/plugin-data/prompt-history/seed.json`; when using `--db` for another database, pass `--out` explicitly so it lands in the app's plugin data directory.
 
 ## Usage
 

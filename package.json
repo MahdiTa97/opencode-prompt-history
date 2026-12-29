@@ -1,10 +1,39 @@
 {
-  "name": "opencode-prompt-history",
+  "name": "opencode-desktop-prompt-history",
   "version": "0.1.1",
-  "private": true,
   "type": "module",
   "description": "OpenCode Desktop plugin: fuzzy-search prompt history, copy or insert prompts into the composer",
   "license": "MIT",
+  "author": "Mahdi Taala",
+  "homepage": "https://github.com/MahdiTa97/opencode-prompt-history#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MahdiTa97/opencode-prompt-history.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MahdiTa97/opencode-prompt-history/issues"
+  },
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "opencode-desktop",
+    "prompt-history",
+    "prompt-picker"
+  ],
+  "exports": {
+    "./gui-experimental": "./plugin.toml"
+  },
+  "files": [
+    "plugin.toml",
+    "init.ts",
+    "history.ts",
+    "scripts/extract-history.py",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@opencode/plugin": "^2.6.7"
+  },
   "scripts": {
     "test": "node --test test/*.test.ts"
   }
