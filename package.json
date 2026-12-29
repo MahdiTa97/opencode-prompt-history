@@ -1,0 +1,11 @@
+{
+  "name": "opencode-prompt-history",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenCode Desktop plugin: fuzzy-search prompt history, copy or insert prompts into the composer",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.ts"
+  }
+}
