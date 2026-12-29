@@ -94,12 +94,24 @@ export default plugin.defineWindow((ctx) => {
   })
 
   Composer.TextChanged.Connect((text) => {
-    if (text.trim()) lastComposerText = text
+    if (text.trim()) {
+      lastComposerText = text
+      return
+    }
+    const stale = lastComposerText
+    Promise.resolve().then(() => {
+      if (lastComposerText === stale) lastComposerText = ""
+    })
+  })
+
+  Composer.FocusChanged.Connect((focused) => {
+    if (!focused) lastComposerText = ""
   })
 
   Composer.Submitted.Connect(() => {
     const current = Composer.Text()
     const text = current.trim() ? current : lastComposerText
+    lastComposerText = ""
     if (!text.trim()) return
     if (/^\/prompts(?:\s|$)/.test(text.trim())) return
     history.Set(addHistoryEntry(history.Get(), text, DEFAULT_LIMIT))

@@ -66,7 +66,7 @@ Want a dedicated shortcut? In **Settings → Shortcuts**, search for `prompt-his
 
 ## How it works
 
-- History is stored in the plugin's `history` store (`prompts`, oldest-to-newest, capped at the newest 200 entries). Submitting the same prompt again moves it to the top.
+- History is stored in the plugin's global `prompts` store (`[[stores]] name = "prompts"`, oldest-to-newest, capped at the newest 200 entries). Submitting the same prompt again moves it to the top.
 - New submissions are captured from the composer's `TextChanged` / `Submitted` signals.
 - `scripts/extract-history.py` imports the `normal` prompts from Desktop's `opencode.global.dat:prompt-history.v1` document; prompting in shell mode and the shell history list are not imported.
 - `history.ts` holds the fuzzy matching and history helpers and has no dependency on the desktop runtime.

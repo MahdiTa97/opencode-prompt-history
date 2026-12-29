@@ -7,5 +7,5 @@ license = "MIT"
 entry = "init.ts"
 
 [[stores]]
-name = "history"
+name = "prompts"
 scope = "global"
