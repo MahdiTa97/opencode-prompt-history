@@ -1,0 +1,13 @@
+#:schema https://raw.githubusercontent.com/anomalyco/opencode/dev/packages/desktop/crates/opencode-plugin-spec/plugin.schema.json
+
+id = "prompt-history"
+name = "Prompt History"
+version = "0.1.0"
+contract = "1.22"
+description = "Fuzzy-search prompt history: preview the full text, copy to clipboard, or insert into the composer."
+license = "MIT"
+entry = "init.ts"
+
+[[stores]]
+name = "history"
+scope = "global"
